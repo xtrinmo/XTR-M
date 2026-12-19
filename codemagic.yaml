@@ -29,7 +29,7 @@ workflows:
           </manifest>
           EOF
           flutter pub get
-          flutter pub run flutter_launcher_icons
+          dart run flutter_launcher_icons
       - name: Get Flutter packages
         script: flutter pub get
       - name: Analyze Dart source

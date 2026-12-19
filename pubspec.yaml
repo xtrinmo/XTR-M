@@ -1,5 +1,5 @@
 name: xtrm
-description: XTR-M desktop launcher shell
+description: XTR-M — desktop-style launcher for Android with floating windows and offline built-in apps.
 publish_to: none
 version: 1.0.14+14
 environment:

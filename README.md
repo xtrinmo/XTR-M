@@ -1,73 +1,94 @@
-# XTR-M - Open Source Desktop Launcher for Android - Phone + USB-C Hub = PC
+# XTR-M — Desktop-Style Launcher for Android
 
-XTR-M is an open-source desktop-style launcher for Android phones. **No root required.**
+XTR-M turns an Android phone (optionally connected to a USB-C hub, keyboard and mouse) into a
+desktop-style workspace. It is an offline-first Flutter app with floating draggable windows,
+a taskbar, a start menu and a set of built-in productivity apps. **No root required.**
+
+Current version: **1.0.14 (v1 beta14)**.
 
 ## Features
-- Floating desktop windows and taskbar
-- Docs, Sheets, Calendar, Email and Notes
-- Browser, games launcher, expense tracking and KeyMapper UI
-- Android-native keyboard and pointer input
 
-## Build steps
+- **Desktop shell** — wallpaper picker, top status bar (RAM/CPU/battery/storage/network),
+  draggable/resizable/minimizable/maximizable windows, taskbar, start menu with app search,
+  and an AI Copilot shortcut.
+- **Built-in apps**
+  - **Browser** — WebView browser with tabs, bookmarks, reader mode and an optional ad-hiding filter.
+  - **Docs / Sheets / Notes** — local documents, a 10×20 spreadsheet with sum, and quick notes.
+  - **Calendar** — month navigation, tasks per day and a "Plan My Day" shortcut.
+  - **Calculator** — expression parser with operator precedence (`+ - × ÷`, decimals, parentheses-free).
+  - **Expense Tracker** — income/expense entries with daily and monthly totals.
+  - **Focus Mode** — 25-minute countdown timer.
+  - **KeyMapper UI** — profiles (FPS, Racing, Custom), key capture for physical/Bluetooth keyboards,
+    and persisted custom mappings. It records mappings; it does not inject touch events into
+    other apps (that would require root/privileged access).
+  - **Email (local)** — sample inbox plus a compose form that saves messages to the local outbox.
+  - **File Manager (sample)** — folder/file preview with search over sample entries.
+  - **Games** — shortcut grid and Game Booster entry (shortcuts do not launch other installed apps).
+  - **AI Copilot** — offline helper for "plan my day", "open notes" and "open browser".
+  - **Settings** — Lite Mode, wallpaper, Resource Management and a manual test checklist.
+- **Resource management** — configurable RAM/storage/CPU/battery thresholds, Battery Saver /
+  Balanced / Performance profiles, automatic Lite Mode and oldest-window minimisation, plus a
+  manual Game Booster that minimises XTR-M windows and clears image caches. Android does not allow
+  the app to kill other apps; readings come from Android platform APIs via a `pocketdex/system`
+  MethodChannel and show `N/A` when unavailable.
+- **Persistence** — all user data is stored locally using Hive (`pocketdex_notes`, `resource_settings`).
+
+## Project layout
+
+```text
+lib/
+  main.dart                  app entry, theme, splash screen
+  config.dart                optional GROQ_API_KEY dart-define (unused by default build)
+  apps/                      built-in apps (browser, docs, calculator host, settings, ...)
+  desktop/                   desktop shell, resource monitor and settings model
+  windows/                   floating desktop window chrome
+  utils/calculator.dart      calculator expression evaluator
+android/                     Android project (Gradle, manifest, MainActivity, resources)
+assets/icon/logo.png         launcher/splash/header logo
+test/                        unit and widget tests
+codemagic.yaml               optional Codemagic Android workflow
+.github/workflows/build.yml  GitHub Actions analyze, test and release APK build
+```
+
+## Install
+
+Download the `xtr-m-app-release` artifact from a successful
+[Build XTR-M APK](https://github.com/xtrinmo/XTR-M/actions) run, unzip `app-release.apk`, allow
+installation from the file manager/browser, and open it. The CI build is signed with the debug key,
+so use a proper signing configuration (for example in Codemagic) before distributing it.
+
+## Build and test
+
+Requirements: Flutter stable (Dart 3.3+), Android SDK, JDK 17+ and network access to resolve packages.
+
 ```sh
 flutter pub get
+dart run flutter_launcher_icons
+flutter analyze
+flutter test
 flutter build apk --release
 ```
 
-# XTR-M PRO MAX — v1 beta14
+The APK is written to `build/app/outputs/flutter-apk/app-release.apk`.
 
-Resource monitoring reads Android memory, CPU, battery, storage and network counters and displays N/A when unavailable. Game Booster only manages XTR-M windows/cache and cannot stop other apps.
+The GitHub Actions workflow runs the same steps on every push to `main` and on manual dispatch.
+The optional `codemagic.yaml` workflow regenerates missing Android scaffolding before building.
 
-# XTR-M PRO MAX — v1 beta14
+## Phone-only build
 
-Flutter desktop launcher with floating app windows, local Hive productivity apps and KeyMapper UI. Input is handled by Android/Flutter natively; KeyMapper only records mappings and does not inject touch events. Browser uses `webview_flutter`; wallpaper changes use a global notifier; Game Booster minimizes other app windows.
+See [README_BUILD_NO_PC.md](README_BUILD_NO_PC.md) for a walkthrough of uploading the project to
+GitHub from a phone and building the APK with Codemagic.
 
-## Dependencies
-See the exact dependency manifest in `pubspec.yaml`.
+## Known limitations
 
-## Build APK
-Requires Flutter SDK, Android SDK/toolchain, and network access to resolve packages:
+- The browser's ad filter only hides common ad containers; it is not a full content blocker.
+- Reader mode extracts page text only.
+- Files, Games and Email apps are local/sample experiences; they are not wired to system file
+  providers, installed-app launching or an email account.
+- KeyMapper does not inject touches into games.
+- Real-device verification (touch, window resizing, WebView, Bluetooth keyboard) is still a manual
+  step; see the checklist in Settings → Test Mode.
 
-```sh
-flutter pub get
-flutter build apk --release
-```
+## License
 
-## Build verification
-Not verified in this environment: Flutter and Dart SDKs are unavailable. Run the build on Codemagic or another Flutter installation before treating this as a working release. The Codemagic workflow attempts Flutter Android scaffolding generation, restores XTR-M app sources, and runs launcher icon generation before analysis and release build. This environment has no Flutter SDK, so no local pub get, icon generation, analyzer, or APK build was run. Verify a successful Codemagic build before distributing. Validate plugin integration and app behavior on a real device.
-
-## Phone-only GitHub + Codemagic build
-1. In GitHub mobile app or browser, create a private repository.
-2. Upload the complete project directory, preserving paths, using GitHub's web upload (or an Android Git client). Commit `pubspec.yaml`, `lib/`, `android/`, and `README.md`.
-3. Sign in to Codemagic, connect GitHub and authorize that repository.
-4. Add an Android workflow; use the Flutter stable channel and set the build command to `flutter pub get && flutter build apk --release`.
-5. Enable APK artifact collection at `build/app/outputs/flutter-apk/*.apk`; run the workflow and download the artifact from the completed build.
-6. For Play Store or trusted distribution, configure Android signing credentials in Codemagic; never commit keystores or passwords to the repository.
-
-## Real-phone checks still required
-- Resolve dependencies and perform a clean release build; verify webview_flutter plugin setup and HTTPS/network behavior.
-- Test webview Back/Forward, tab state, URL entry, and error presentation on Android versions in scope.
-- Test wallpaper switching persistence across app relaunch.
-- Open several windows and verify Game Booster minimizes every non-game window.
-- Test KeyMapper key capture with physical Bluetooth/USB keyboard; verify presets, custom mapping persistence, and touch-only phone behavior.
-- Validate Hive persistence, keyboard visibility, window sizing/touch interactions, memory/performance, and release APK installation on target devices.
-- KeyMapper does not inject taps/swipes into games; OS/root-level mapping is explicitly outside this app implementation.
-
-
-## Beta9 resource management
-Taskbar and Settings resource monitor data comes from Android platform APIs and uses `N/A` if a metric is unavailable. Free RAM below 1 GB triggers Lite Mode and minimizes an old XTR-M window; under 500 MB free storage offers Hive compaction and Flutter image cache clearing. Game Booster minimizes XTR-M windows, clears its image cache and requests a Dart GC event. Android does not permit this app to kill unrelated apps, and GC/memory reclamation is best-effort.
-
-
-## Beta9: real device metrics and low-memory management
-The taskbar and Settings resource monitor request memory, CPU, battery/temperature, filesystem capacity and total network-byte rate from Android. Unsupported metrics display `N/A`; throughput is total device RX+TX, not a per-interface Ethernet/Wi-Fi split. At under 1 GiB available RAM, Lite Mode is enabled and an older visible XTR-M window is minimized. At under 500 MiB filesystem space, the monitor offers Hive compaction and Flutter image-cache clearing. Game Booster minimizes non-game XTR-M windows, clears image caches and requests a fresh metrics sample; it cannot terminate other apps. Flutter exposes no supported imperative Dart-GC API, so GC remains runtime-managed.
-
-
-## Beta11 Resource Management
-Open Settings → Resource Management. Configure warning percentages, critical RAM, CPU alert, window limits, automation toggles, sleep timer and refresh interval. Profiles and slider selections persist in Hive box `resource_settings`; changing a value switches the active profile to Custom. Reset to Default restores Balanced defaults. To verify: set Low RAM Warning to 30%, save, open windows until Android-reported free RAM falls to the threshold, and confirm the warning. Actual RAM pressure varies by device; a test may require memory-intensive other apps or a device/emulator with constrained memory.
-
-
-## Beta11: configurable resource management
-Settings → Resource Management provides persisted percentage thresholds, CPU warning threshold, Lite/Normal window caps, automation toggles, background sleep choice, polling interval and Battery Saver/Balanced/Performance profiles. User edits switch the selected profile to Custom; Reset to Default restores Balanced. Critical RAM is constrained below the low-RAM threshold. Test by setting Low RAM Warning to 30%, saving, then applying enough system memory pressure to reduce reported free RAM to that percentage; device-wide pressure varies, so opening launcher windows alone may not trigger it.
-
-## Logo
-The supplied XTR-M image is stored at `assets/icon/logo.png` and configured for launcher icon generation, splash, desktop header and Settings About.
+MIT — see [LICENSE](LICENSE).
