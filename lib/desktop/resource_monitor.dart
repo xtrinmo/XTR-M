@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
@@ -175,7 +175,7 @@ class ResourceMonitor extends StatelessWidget {
                 '${criticalStorage ? 'CRITICAL - ' : ''}Low Storage ${storagePct.toStringAsFixed(0)}% free',
                 style: TextStyle(color: criticalStorage ? Colors.red : gold),
               ),
-            if (batterySaver && batteryPct != null)
+            if (batterySaver)
               Text(
                 'Battery ${batteryCritical ? 'CRITICAL' : 'Saver'} ${batteryPct.toStringAsFixed(0)}%',
                 style: TextStyle(color: batteryCritical ? Colors.red : gold),

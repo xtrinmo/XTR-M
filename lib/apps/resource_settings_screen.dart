@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../desktop/resource_monitor.dart';
 import '../desktop/resource_settings.dart';

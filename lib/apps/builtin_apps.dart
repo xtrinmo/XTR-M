@@ -1,11 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 // XTR-M retains existing Hive box names to preserve existing user data.
 import '../desktop/desktop_home.dart' show desktopWallpaper, requestGameBooster;
-import '../desktop/resource_monitor.dart';
 import '../desktop/resource_settings.dart';
 import '../main.dart';
 import '../utils/calculator.dart';
